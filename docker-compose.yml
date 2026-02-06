@@ -28,10 +28,25 @@ services:
     depends_on:
       - loki
 
+  nats-exporter:
+    image: natsio/prometheus-nats-exporter:latest
+    ports:
+      - "7777:7777"
+    environment:
+      - NATS_MONITORING_URL=${NATS_MONITORING_URL}
+    command:
+      - "-varz"
+      - $NATS_MONITORING_URL
+
   grafana:
     image: grafana/grafana
     ports:
       - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
     depends_on:
       - prometheus
       - loki
+
+volumes:
+  grafana-data:
